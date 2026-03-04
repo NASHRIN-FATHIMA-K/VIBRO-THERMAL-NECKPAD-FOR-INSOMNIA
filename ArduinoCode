@@ -1,0 +1,59 @@
+#include "BluetoothSerial.h"
+
+BluetoothSerial SerialBT;
+
+const int pin23 = 23;
+const int pin22 = 22;
+const int relayPin = 21; // New pin for graphene heating relay
+
+void setup() {
+  Serial.begin(115200);
+  SerialBT.begin("ESP32_BT_Control"); // Name of your ESP32 Bluetooth device
+  Serial.println("Bluetooth Started! Waiting for commands...");
+
+  pinMode(pin23, OUTPUT);
+  pinMode(pin22, OUTPUT);
+  pinMode(relayPin, OUTPUT); // Set relay pin as OUTPUT
+
+  digitalWrite(pin23, LOW);
+  digitalWrite(pin22, LOW);
+  digitalWrite(relayPin, LOW); // Graphene heating OFF initially
+}
+
+void loop() {
+  if (SerialBT.available()) {
+    char received = SerialBT.read();
+    Serial.print("Received: ");
+    Serial.println(received);
+
+    switch (received) {
+      case '1':
+        digitalWrite(pin23, HIGH);
+        Serial.println("GPIO23 ON");
+        break;
+      case '2':
+        digitalWrite(pin23, LOW);
+        Serial.println("GPIO23 OFF");
+        break;
+      case '3':
+        digitalWrite(pin22, HIGH);
+        Serial.println("GPIO22 ON");
+        break;
+      case '4':
+        digitalWrite(pin22, LOW);
+        Serial.println("GPIO22 OFF");
+        break;
+      case '5':
+        digitalWrite(relayPin, HIGH);
+        Serial.println("Relay (Graphene Heating) ON");
+        break;
+      case '6':
+        digitalWrite(relayPin, LOW);
+        Serial.println("Relay (Graphene Heating) OFF");
+        break;
+      default:
+        Serial.println("Invalid Command");
+        break;
+    }
+  }
+}
